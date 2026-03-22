@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AI-powered sentiment analysis tool — analyze tweets, reviews, and any text for positive, negative, or neutral sentiment using advanced NLP."/>
+  <title>SentiAI — Advanced Sentiment Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="13" stroke="url(#lg1)" stroke-width="2"/>
+          <path d="M8 14c2-4 10-4 12 0" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="10" cy="11" r="1.5" fill="#00d4aa"/>
+          <circle cx="18" cy="11" r="1.5" fill="#00d4aa"/>
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28">
+              <stop stop-color="#00d4aa"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="8" y1="14" x2="20" y2="14">
+              <stop stop-color="#00d4aa"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">Senti<span class="gradient-text">AI</span></span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" id="tab-single" onclick="switchTab('single')">Single Analysis</button>
+      <button class="nav-tab" id="tab-batch" onclick="switchTab('batch')">Batch Analysis</button>
+      <button class="nav-tab" id="tab-history" onclick="switchTab('history')">History</button>
+    </nav>
+    <div class="header-badge">
+      <span class="badge-dot"></span>
+      <span>NLP Models Active</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
+
+  <!-- ── SINGLE TAB ── -->
+  <section class="tab-content active" id="panel-single">
+    <div class="hero-section">
+      <h1 class="hero-title">Decode the <span class="gradient-text">Emotion</span> Behind Any Text</h1>
+      <p class="hero-sub">Powered by VADER + TextBlob ensemble NLP — analyze tweets, reviews, feedback and more.</p>
+    </div>
+
+    <div class="input-card glass">
+      <div class="input-header">
+        <span class="input-label">Enter text to analyze</span>
+        <div class="input-actions">
+          <button class="sample-btn" onclick="loadSample('positive')" title="Load positive sample">😊 Positive</button>
+          <button class="sample-btn" onclick="loadSample('negative')" title="Load negative sample">😞 Negative</button>
+          <button class="sample-btn" onclick="loadSample('neutral')"  title="Load neutral sample">😐 Neutral</button>
+        </div>
+      </div>
+      <textarea id="text-input" class="text-area" placeholder="Type or paste text here... (tweet, review, comment, paragraph)"
+        maxlength="10000" oninput="updateCharCount(this)"></textarea>
+      <div class="input-footer">
+        <span class="char-count" id="char-count">0 / 10,000</span>
+        <div class="btn-group">
+          <button class="btn-secondary" onclick="clearAll()">Clear</button>
+          <button class="btn-primary" id="analyze-btn" onclick="analyzeSingle()">
+            <span class="btn-text">Analyze Sentiment</span>
+            <div class="btn-spinner hidden"></div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS (hidden until analysis) -->
+    <div id="results-section" class="results-section hidden">
+
+      <!-- Sentiment Banner -->
+      <div class="sentiment-banner" id="sentiment-banner">
+        <div class="banner-left">
+          <div class="sentiment-emoji" id="sent-emoji">😐</div>
+          <div>
+            <div class="sentiment-label" id="sent-label">Neutral</div>
+            <div class="sentiment-sub" id="sent-sub">Ensemble confidence: 0%</div>
+          </div>
+        </div>
+        <div class="banner-right">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120" width="120" height="120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#1e1e3a" stroke-width="10"/>
+              <circle cx="60" cy="60" r="50" fill="none" id="ring-progress"
+                stroke="url(#ringGrad)" stroke-width="10"
+                stroke-dasharray="314" stroke-dashoffset="314"
+                stroke-linecap="round" transform="rotate(-90 60 60)"/>
+              <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
+                class="ring-text" id="ring-score">0%</text>
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00d4aa"/>
+                  <stop offset="100%" stop-color="#a78bfa"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-label">Confidence</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score Cards -->
+      <div class="score-cards">
+        <div class="score-card positive-card">
+          <div class="card-icon">💚</div>
+          <div class="card-value" id="score-pos">0%</div>
+          <div class="card-label">Positive</div>
+          <div class="card-bar"><div class="card-bar-fill positive-fill" id="bar-pos"></div></div>
+        </div>
+        <div class="score-card negative-card">
+          <div class="card-icon">❤️</div>
+          <div class="card-value" id="score-neg">0%</div>
+          <div class="card-label">Negative</div>
+          <div class="card-bar"><div class="card-bar-fill negative-fill" id="bar-neg"></div></div>
+        </div>
+        <div class="score-card neutral-card">
+          <div class="card-icon">💙</div>
+          <div class="card-value" id="score-neu">0%</div>
+          <div class="card-label">Neutral</div>
+          <div class="card-bar"><div class="card-bar-fill neutral-fill" id="bar-neu"></div></div>
+        </div>
+      </div>
+
+      <!-- Model Comparison -->
+      <div class="two-col">
+        <div class="glass-card">
+          <h3 class="card-title">🔬 Model Breakdown</h3>
+          <div class="model-row">
+            <span class="model-name">VADER</span>
+            <span class="model-badge" id="vader-label">—</span>
+            <span class="model-score" id="vader-score">0.000</span>
+          </div>
+          <div class="model-row">
+            <span class="model-name">TextBlob</span>
+            <span class="model-badge" id="tb-label">—</span>
+            <span class="model-score" id="tb-score">0.000</span>
+          </div>
+          <div class="model-row">
+            <span class="model-name">Subjectivity</span>
+            <span style="flex:1"></span>
+            <span class="model-score" id="tb-subj">0.000</span>
+          </div>
+          <div class="model-row">
+            <span class="model-name">Ensemble</span>
+            <span class="model-badge ensemble-badge" id="ens-label">—</span>
+            <span class="model-score" id="ens-score">0.000</span>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 class="card-title">📊 Text Stats</h3>
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+      </div>
+
+      <!-- Emotions -->
+      <div class="glass-card full-width">
+        <h3 class="card-title">🎭 Emotion Spectrum</h3>
+        <div class="emotion-bars" id="emotion-bars"></div>
+      </div>
+
+      <!-- Sentence Breakdown -->
+      <div class="glass-card full-width">
+        <h3 class="card-title">📝 Sentence-Level Analysis</h3>
+        <div class="sentence-list" id="sentence-list"></div>
+      </div>
+
+      <!-- Keywords -->
+      <div class="glass-card full-width">
+        <h3 class="card-title">🏷️ Key Terms</h3>
+        <div class="keyword-cloud" id="keyword-cloud"></div>
+      </div>
+
+      <!-- Aspect Sentiment -->
+      <div class="glass-card full-width" id="aspects-card" style="display:none">
+        <h3 class="card-title">🎯 Aspect Sentiment</h3>
+        <div class="aspect-chips" id="aspect-chips"></div>
+      </div>
+
+      <!-- Word Cloud Image -->
+      <div class="glass-card full-width" id="wc-card" style="display:none">
+        <h3 class="card-title">☁️ Word Cloud</h3>
+        <img id="wordcloud-img" src="" alt="Word Cloud" class="wordcloud-img"/>
+      </div>
+
+    </div><!-- /results-section -->
+  </section>
+
+  <!-- ── BATCH TAB ── -->
+  <section class="tab-content" id="panel-batch">
+    <div class="hero-section">
+      <h1 class="hero-title">Batch <span class="gradient-text">Analysis</span></h1>
+      <p class="hero-sub">Analyze up to 50 texts at once — paste one per line.</p>
+    </div>
+    <div class="input-card glass">
+      <textarea id="batch-input" class="text-area" style="min-height:200px"
+        placeholder="Enter one text per line:&#10;I love this product!&#10;Terrible experience, very disappointed.&#10;It was okay, nothing special."></textarea>
+      <div class="input-footer">
+        <span id="batch-count" class="char-count">0 lines</span>
+        <button class="btn-primary" id="batch-btn" onclick="analyzeBatch()">
+          <span class="btn-text">Analyze All</span>
+          <div class="btn-spinner hidden"></div>
+        </button>
+      </div>
+    </div>
+    <div id="batch-results" class="hidden">
+      <div class="batch-summary glass-card" id="batch-summary"></div>
+      <div class="batch-list" id="batch-list"></div>
+    </div>
+  </section>
+
+  <!-- ── HISTORY TAB ── -->
+  <section class="tab-content" id="panel-history">
+    <div class="hero-section">
+      <h1 class="hero-title">Analysis <span class="gradient-text">History</span></h1>
+      <p class="hero-sub">Your recent analyses from this session.</p>
+    </div>
+    <div class="history-controls">
+      <button class="btn-secondary" onclick="clearHistory()">Clear History</button>
+    </div>
+    <div id="history-list" class="history-list"></div>
+    <div id="history-empty" class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>No analyses yet. Go to Single Analysis and start analyzing!</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
